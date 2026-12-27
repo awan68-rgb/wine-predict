@@ -10,7 +10,16 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="Terroir - Penyaring Awal Kualitas Wine", page_icon=None,
+FAVICON_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
+    "<rect width='64' height='64' rx='18' fill='#03172f'/>"
+    "<rect x='14' y='16' width='36' height='10' rx='2' fill='#f4e0b5'/>"
+    "<rect x='23' y='16' width='12' height='34' rx='2' fill='#f4e0b5'/>"
+    "<rect x='40' y='40' width='10' height='10' rx='2' fill='#f03a2a'/>"
+    "</svg>"
+)
+
+st.set_page_config(page_title="Terroir - Penyaring Awal Kualitas Wine", page_icon=FAVICON_SVG,
                    layout="wide", initial_sidebar_state="auto")
 
 # ---------------------------------------------------------------------------
@@ -318,12 +327,12 @@ CSS += f"""
 .chip, .chip * {{ color:var(--biru) !important; font-weight:600; font-size:14px; }}
 .chip svg {{ flex:none; }}
 h2.bagian {{ font-size:20px; line-height:1.3; margin:0 0 12px; padding:0; }}
-.judul-layar {{ font-size:clamp(34px, 4.2vw, 52px); font-weight:800 !important; line-height:1.08; margin:0 0 12px !important; padding:0; text-align:center !important; letter-spacing:-0.025em; }}
-.sub-layar {{ display:block; width:100%; font-size:16px; line-height:1.55; margin:0 auto 16px !important; opacity:.82; max-width:640px; text-align:center !important; }}
-.kepala-layar {{ display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:32px; }}
+.judul-layar {{ font-size:clamp(42px, 5vw, 58px) !important; font-weight:800 !important; line-height:1.06 !important; margin:0 0 6px !important; padding:0 !important; text-align:center !important; letter-spacing:-0.025em !important; }}
+.sub-layar {{ display:block; width:100%; font-size:16px !important; line-height:1.5; margin:0 auto 10px !important; padding:0 !important; opacity:.82; max-width:640px; text-align:center !important; }}
+.kepala-layar {{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; margin-bottom:24px; }}
 .kepala-kecil {{ display:inline-block; font-size:12px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--merah) !important;
-  background:rgba(240,58,42,0.10); padding:5px 12px; border-radius:99px; margin-bottom:10px; }}
-.kepala-garis {{ width:52px; height:4px; border-radius:99px; background:var(--merah); margin-top:4px; }}
+  background:rgba(240,58,42,0.10); padding:5px 12px; border-radius:99px; margin-bottom:4px; }}
+.kepala-garis {{ width:56px; height:4px; border-radius:99px; background:var(--merah); margin-top:2px; }}
 /* Beranda & Panduan grid simetris */
 .beranda-grid {{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; margin-bottom:28px; align-items:stretch; }}
 .kartu-info {{ height:100%; box-sizing:border-box; background:var(--kartu); border:1px solid var(--garis); border-radius:14px; box-shadow:var(--bayangan); padding:22px;
