@@ -6,7 +6,7 @@ Tujuannya sederhana: membantu penyaringan awal (*screening*) kualitas wine secar
 
 ---
 
-## Ringkasan (TL;DR)
+## Ringkasan 
 
 - **Dataset:** 6.497 sampel wine Vinho Verde dari Portugal (1.599 wine merah + 4.898 wine putih), lalu dibersihkan dari duplikat menjadi **5.320 data unik**.
 - **Masalah utama data:** Kelasnya timpang—hanya **19%** wine yang masuk kategori "Baik".
