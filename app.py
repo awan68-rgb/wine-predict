@@ -923,7 +923,7 @@ def halaman_prediksi():
                 html("<p class='catatan'>Angka sudah terisi dari contoh. Tinggal tekan Cek Kualitas, atau ubah angkanya dulu.</p>")
             else:
                 html("<p class='catatan'>Tidak punya semua angkanya? Isi dulu dengan angka rata-rata, lalu ubah angka yang Anda ketahui saja.</p>")
-                st.button("Isi dengan angka rata-rata", key="rata2", on_click=isi_rata)
+                st.button("Isi dengan angka rata-rata", key="rata2", on_click=isi_rata, use_container_width=True)
             with st.form("form_cek", border=False):
                 if mode == "Cepat":
                     c1, c2 = st.columns(2, gap="medium")
@@ -997,11 +997,11 @@ def tampil_hasil(h):
     with st.container(key="kartu_grafik"):
         html("<h2 class='bagian fraunces'>Wine Anda dan rata-rata wine baik</h2><div class='grafik'>" + baris + "</div>")
 
-    c1, c2 = st.columns(2)
+    c1, c2 = st.columns(2, gap="medium")
     with c1:
-        st.button("Cek wine lain  →", type="primary", key="lain", on_click=reset_semua)
+        st.button("Cek wine lain  →", type="primary", key="lain", on_click=reset_semua, use_container_width=True)
     with c2:
-        st.button("Ubah data", key="ubah", on_click=ubah_data)
+        st.button("Ubah data", key="ubah", on_click=ubah_data, use_container_width=True)
     simulator(h)
     html("<p class='catatan' style='margin-top:16px'>Alat bantu penyaring awal. Penilaian akhir oleh ahli.</p>")
 
@@ -1041,7 +1041,7 @@ def simulator(h):
         html(f"<div class='fraunces' style='font-family:Fraunces,Georgia,serif;font-weight:600;font-size:56px;line-height:1.15;color:{MERAH};margin-bottom:1rem'>{ps}%</div>"
              f"<div class='meter'><i style='width:{ps}%'></i></div>")
         html(f"<p class='catatan' style='font-weight:600'>{kata}</p>")
-        st.button("Kembalikan ke angka Anda", key="kembali", on_click=kembalikan_sim)
+        st.button("Kembalikan ke angka Anda", key="kembali", on_click=kembalikan_sim, use_container_width=True)
 
 # ---------------------------------------------------------------------------
 # Halaman: Panduan Data
