@@ -532,12 +532,13 @@ details.kartu[open] .sub, details.zat[open] .isi {{ animation:naik .25s ease bot
 @keyframes denyut {{ 50% {{ transform:scale(1.12); }} }}
 @keyframes splash-hilang {{ to {{ opacity:0; visibility:hidden; }} }}
 .st-key-sistem {{ position:absolute; width:0; height:0; margin:0; padding:0; }}
-/* Scroll reveal (aktif hanya bila JavaScript jalan) */
+/* Scroll reveal & animasi kartu (jalan di CSS murni maupun JS) */
+[class*="st-key-kartu_"], .panel, .ringkas-strip {{ animation:naik .5s cubic-bezier(.2,.8,.2,1) both; }}
+.grafik .bar i {{ transform-origin:left; animation:tumbuh .85s cubic-bezier(.2,.8,.2,1) .15s both; }}
 html.rv-siap [data-rv="0"] {{ opacity:0; translate:0 18px; }}
 html.rv-siap [data-rv="1"] {{ opacity:1; translate:0 0;
   transition:opacity .55s cubic-bezier(.2,.8,.2,1) var(--rv-d,0s), translate .55s cubic-bezier(.2,.8,.2,1) var(--rv-d,0s), transform .15s ease, border-color .15s ease; }}
-.grafik .bar i {{ transform-origin:left; }}
-html.rv-siap .grafik .baris[data-rv="0"] .bar i {{ transform:scaleX(0); }}
+html.rv-siap .grafik .baris[data-rv="0"] .bar i {{ transform:scaleX(0); animation:none; }}
 html.rv-siap .grafik .baris[data-rv="1"] .bar i {{ transform:scaleX(1); transition:transform .9s cubic-bezier(.2,.8,.2,1) .2s; }}
 /* Header lengket */
 div:has(> .st-key-topbar), div:has(> .st-key-sistem) {{ display:contents; }}
@@ -887,12 +888,11 @@ def jalankan_js(js: str):
 
 def gulir_ke_hasil():
     """Setelah Cek Kualitas, geser layar halus ke panel hasil."""
-    jalankan_js("setTimeout(function(){var e=document.querySelector('.hasil-anchor');"
-                "if(!e&&window.parent&&window.parent.document){e=window.parent.document.querySelector('.hasil-anchor');}"
-                "if(e){e.scrollIntoView({behavior:'smooth',block:'start'});}},250);")
+    jalankan_js("setTimeout(function(){var d=document;try{if(!d.querySelector('.hasil-anchor')&&window.parent&&window.parent.document){d=window.parent.document;}}catch(err){}"
+                "var e=d.querySelector('.hasil-anchor');if(e){e.scrollIntoView({behavior:'smooth',block:'start'});}},250);")
 
 def gulir_atas():
-    jalankan_js("setTimeout(function(){var d=document;if(!d.querySelector('[data-testid=\"stMain\"]')&&window.parent){d=window.parent.document;}"
+    jalankan_js("setTimeout(function(){var d=document;try{if(!d.querySelector('[data-testid=\"stMain\"]')&&window.parent&&window.parent.document){d=window.parent.document;}}catch(err){}"
                 "var m=d.querySelector('[data-testid=\"stMain\"]');if(m){m.scrollTo({top:0,behavior:'smooth'});}},60);")
 
 def proses_cek(mode):
@@ -1104,7 +1104,13 @@ def halaman_panduan():
 # Kerangka: pemuatan, header lengket, navigasi bawah
 # ---------------------------------------------------------------------------
 JS_UI = r"""(function () {
-  var W = (window.frameElement ? window.parent : window), D = W.document;
+  var W = window, D = document;
+  try {
+    if (window.frameElement && window.parent && window.parent.document) {
+      W = window.parent;
+      D = W.document;
+    }
+  } catch (err) { W = window; D = document; }
   if (W.__tilikBersih) { try { W.__tilikBersih(); } catch (e) {} }
   var pasang = [], pengamat = [], elemen = [];
   function on(t, ev, fn, o) { t.addEventListener(ev, fn, o); pasang.push([t, ev, fn, o]); }
@@ -1119,7 +1125,7 @@ JS_UI = r"""(function () {
     D.documentElement.classList.add('rv-siap');
     var io = new W.IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.setAttribute('data-rv', '1'); io.unobserve(e.target); } });
-    }, { threshold: 0.06, rootMargin: '0px 0px -5% 0px' });
+    }, { root: utama() || null, threshold: 0.02, rootMargin: '0px 0px 40px 0px' });
     var urut = 0;
     var tandai = function (el) {
       if (el.nodeType !== 1) return;
