@@ -1,16 +1,17 @@
-# Terroir — Prediksi Kualitas Wine dari Hasil Uji Lab
+# Terroir 
+Prediksi Kualitas Wine dari Hasil Uji Lab
 
 Proyek ini membangun model *machine learning* untuk memprediksi apakah suatu wine berpotensi punya kualitas **Baik** (skor sensorik $\ge 7$) atau **Tidak Baik** (skor $< 7$) hanya dari angka-angka hasil uji laboratorium kimianya. Selain eksperimen pemodelan di notebook, hasilnya juga sudah dikemas menjadi aplikasi web interaktif bernama **Terroir** menggunakan Streamlit.
 
-Tujuannya sederhana: membantu penyaringan awal (*screening*) kualitas wine secara cepat berbasis data, sebelum masuk ke penilaian akhir oleh pencicip ahli.
+Tujuan: membantu penyaringan awal (*screening*) kualitas wine secara cepat berbasis data, sebelum masuk ke penilaian akhir oleh pencicip ahli.
 
 ---
 
-## Ringkasan (TL;DR)
+## Ringkasan 
 
 - **Dataset:** 6.497 sampel wine Vinho Verde dari Portugal (1.599 wine merah + 4.898 wine putih), lalu dibersihkan dari duplikat menjadi **5.320 data unik**.
-- **Masalah utama data:** Kelasnya timpang—hanya **19%** wine yang masuk kategori "Baik".
-- **Model akhir:** **Random Forest** yang sudah di-tuning (`max_depth=10`, `min_samples_leaf=4`, `n_estimators=300`) dengan bobot kelas seimbang dan ambang keputusan **56%** (`0.56`).
+- **Masalah utama data:** Kelasnya timpang, hanya **19%** wine yang masuk kategori "Baik".
+- **Model akhir:** **Random Forest** yang sudah dituning (`max_depth=10`, `min_samples_leaf=4`, `n_estimators=300`) dengan bobot kelas seimbang dan ambang keputusan **56%** (`0.56`).
 - **Hasil di data uji (1.064 sampel):** **ROC-AUC 0,853**, **F1-score 0,585**, **Recall 61,4%** (berhasil mendeteksi ~61% wine baik), dan **Precision 55,9%**.
 - **Zat paling berpengaruh:** Kadar **alkohol** paling dominan, disusul **densitas**, **keasaman volatil** (bau cuka), dan **klorida** (garam).
 
@@ -20,7 +21,7 @@ Tujuannya sederhana: membantu penyaringan awal (*screening*) kualitas wine secar
 
 Data berasal dari dataset publik *Wine Quality* (Cortez et al., 2009) yang terdiri dari `winequality-red.csv` dan `winequality-white.csv`. Kedua file digabung dan diberi kolom penanda `jenis_wine` (`red` / `white`). Setiap baris punya **11 fitur kimia** (seperti alkohol, pH, gula sisa, sulfat, SO2, dan keasaman) serta **1 skor kualitas** (skala 3–9).
 
-Beberapa temuan penting saat kami mengecek isi datanya:
+Beberapa temuan penting saat mengecek isi datanya:
 
 1. **Tidak ada data kosong**, seluruh 6.497 baris terisi lengkap.
 2. **Banyak baris duplikat (18,12%):** Ditemukan **1.177 baris kembar** (937 di wine putih, 240 di wine merah). Jika dibiarkan, baris yang sama bisa masuk ke data latih sekaligus data uji dan bikin skor terlihat bagus palsu (*data leakage*). Jadi semua duplikat dihapus di awal, menyisakan **5.320 data unik** (3.961 putih, 1.359 merah).
@@ -68,19 +69,19 @@ Secara bawaan, model menganggap wine "Baik" jika probabilitasnya $\ge 50\%$. Kam
 
 Saat diuji pada **1.064 data test** yang benar-benar belum pernah disentuh sebelumnya:
 
-- **F1-score:** `0,585` (95% *bootstrap confidence interval*: `0,528 – 0,635`) — nyaris sama persis dengan skor validation (`0,584`), menandakan model tidak *overfit*.
+- **F1-score:** `0,585` (95% *bootstrap confidence interval*: `0,528 – 0,635`) nyaris sama persis dengan skor validation (`0,584`), menandakan model tidak *overfit*.
 - **Recall (wine baik terdeteksi):** `61,4%` (124 dari 202 wine baik berhasil tertangkap).
 - **Precision (ketepatan tebakan baik):** `55,9%`.
 - **ROC-AUC:** `0,853` | **PR-AUC:** `0,589` | **Akurasi:** `83,5%` (di atas baseline `81,0%`).
 
 ### Apa yang Paling Memengaruhi Keputusan Model?
 Dari *feature importance* Random Forest, urutan kontribusi fiturnya adalah:
-1. **`alcohol`** (`0,287`) — paling dominan dengan selisih jauh.
-2. **`density`** (`0,111`) — wine berkualitas baik cenderung punya densitas lebih rendah.
-3. **`volatile acidity`** (`0,092`) — kadar asam asetat tinggi menurunkan kualitas.
+1. **`alcohol`** (`0,287`)  paling dominan dengan selisih jauh.
+2. **`density`** (`0,111`)  wine berkualitas baik cenderung punya densitas lebih rendah.
+3. **`volatile acidity`** (`0,092`)  kadar asam asetat tinggi menurunkan kualitas.
 4. **`chlorides`** (`0,070`) dan **`citric acid`** (`0,069`).
 
-Menariknya, `jenis_wine` hanya punya bobot `0,001`. Artinya, penentuan kualitas jauh lebih bergantung pada profil kimianya daripada warna wine-nya.
+Menariknya, `jenis_wine` hanya punya bobot `0,001`. Artinya, penentuan kualitas jauh lebih bergantung pada profil kimianya daripada warna wine nya.
 
 ### Di Mana Model Sering Keliru?
 Analisis kesalahan di data validation menunjukkan kesalahan model hampir seluruhnya terjadi di **area abu-abu antara skor 6 dan 7**:
@@ -109,7 +110,7 @@ Di dalam aplikasi tersedia 3 halaman utama:
 
 - `wine prediction.ipynb` — Notebook lengkap seluruh eksperimen (CRISP-DM: EDA, cleaning, uji SMOTE, ablasi fitur, perbandingan model, tuning, hingga evaluasi).
 - `app.py` — Aplikasi web interaktif **Terroir** berbasis Streamlit.
-- `model_kualitas_wine.joblib` — Pipeline model terlatih + ambang batas (`0.56`) + daftar fitur.
+- `model_kualitas_wine.joblib`  Pipeline model terlatih + ambang batas (`0.56`) + daftar fitur.
 - `python predict.py` — Contoh skrip singkat untuk melakukan prediksi langsung lewat Python.
 - `winequality-red.csv` & `winequality-white.csv` — Dataset mentah Vinho Verde.
 - `requirements.txt` — Daftar dependensi library Python.
