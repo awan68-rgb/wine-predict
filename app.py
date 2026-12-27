@@ -531,7 +531,7 @@ details.kartu[open] .sub, details.zat[open] .isi {{ animation:naik .25s ease bot
 .splash .garis-muat::before {{ content:""; position:absolute; top:0; bottom:0; left:0; width:40%; background:var(--merah); animation:geser 1s ease-in-out infinite; }}
 @keyframes denyut {{ 50% {{ transform:scale(1.12); }} }}
 @keyframes splash-hilang {{ to {{ opacity:0; visibility:hidden; }} }}
-.st-key-sistem {{ position:absolute; width:0; height:0; margin:0; padding:0; }}
+.st-key-sistem {{ position:absolute; width:0; height:0; margin:0; padding:0; overflow:hidden; pointer-events:none; }}
 /* Scroll reveal & animasi kartu (jalan di CSS murni maupun JS) */
 [class*="st-key-kartu_"], .panel, .ringkas-strip {{ animation:naik .5s cubic-bezier(.2,.8,.2,1) both; }}
 .grafik .bar i {{ transform-origin:left; animation:tumbuh .85s cubic-bezier(.2,.8,.2,1) .15s both; }}
@@ -878,13 +878,9 @@ def input_angka(k):
         html(f"<div class='bantuan'>{bantuan}<br>Umumnya {fid(STATS['p5'][k], dec)} sampai {fid(STATS['p95'][k], dec)}.</div>")
 
 def jalankan_js(js: str):
-    """Jalankan JavaScript di halaman (st.html; cadangan: komponen iframe untuk Streamlit lama)."""
-    kode = "<script>" + js + "</script>"
-    try:
-        st.html(kode, unsafe_allow_javascript=True)
-    except TypeError:
-        import streamlit.components.v1 as components
-        components.html(kode, height=0)
+    """Jalankan JavaScript via iframe same-origin (aman & konsisten di localhost maupun Streamlit Cloud)."""
+    import streamlit.components.v1 as components
+    components.html(f"<script>{js}</script>", height=0, width=0)
 
 def gulir_ke_hasil():
     """Setelah Cek Kualitas, geser layar halus ke panel hasil."""
@@ -1147,6 +1143,13 @@ JS_UI = r"""(function () {
     });
     mo.observe(D.body, { childList: true, subtree: true });
     pengamat.push(io, mo);
+    /* Failsafe: pastikan elemen yang terlihat tidak pernah macet di opacity 0 */
+    W.setTimeout(function () {
+      D.querySelectorAll('[data-rv="0"]').forEach(function (x) {
+        var r = x.getBoundingClientRect();
+        if (r.top < (W.innerHeight || 900) + 60) x.setAttribute('data-rv', '1');
+      });
+    }, 650);
   }
 
   /* 1b. Feedback loading instan di panel kanan saat klik Cek Kualitas + efek riak klik */
