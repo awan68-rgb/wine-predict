@@ -732,7 +732,7 @@ SIM_LANGKAH = {"alcohol": 1.0, "density": 0.002, "volatile acidity": 0.15}
 
 def hapus_isian():
     for k in FITUR:
-        S.pop(f"in_{k}", None)
+        S[f"in_{k}"] = ""
     S["simpan"] = {}
     S["contoh_nilai"] = None
     S["contoh_jenis"] = None
