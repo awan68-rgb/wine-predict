@@ -1,4 +1,4 @@
-"""Tilik - penyaring awal kualitas wine Vinho Verde.
+"""Terroir - penyaring awal kualitas wine Vinho Verde.
 
 Jalankan:  streamlit run app.py
 Butuh file model_kualitas_wine.joblib di folder yang sama.
@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="Tilik - Penyaring Awal Kualitas Wine", page_icon=None,
+st.set_page_config(page_title="Terroir - Penyaring Awal Kualitas Wine", page_icon=None,
                    layout="wide", initial_sidebar_state="auto")
 
 # ---------------------------------------------------------------------------
@@ -207,7 +207,7 @@ KELOMPOK = [
 ]
 GRAFIK = ["alcohol", "volatile acidity", "sulphates", "citric acid", "fixed acidity"]
 JENIS = {"Merah": "red", "Putih": "white"}
-HALAMAN = ["Prediksi", "Panduan Data", "Tentang Model"]
+HALAMAN = ["Beranda", "Prediksi", "Panduan Data"]
 
 # Contoh wine: 4 angka pertama (alkohol, densitas, volatil, klorida) untuk
 # "Merah berkualitas" mengikuti desain; selebihnya median kelompok dataset.
@@ -250,13 +250,13 @@ def _svg(path, warna, ukuran=20):
     isi = f"<svg xmlns='http://www.w3.org/2000/svg' width='{ukuran}' height='{ukuran}' viewBox='0 0 24 24' fill='none' stroke='{warna}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>{path}</svg>"
     return "url(\"data:image/svg+xml;utf8," + isi.replace("#", "%23") + "\")"
 
+P_HOME = "<path d='M3 10.5 12 3l9 7.5'/><path d='M5 9.5V20h14V9.5'/>"
 P_GAUGE = "<path d='M12 14l4-4'/><path d='M3.3 19a10 10 0 1 1 17.4 0'/>"
 P_BOOK = "<path d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z'/><path d='M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5'/>"
-P_INFO = "<circle cx='12' cy='12' r='10'/><path d='M12 16v-4M12 8h.01'/>"
-NAV_IKON = [P_GAUGE, P_BOOK, P_INFO]
+NAV_IKON = [P_HOME, P_GAUGE, P_BOOK]
 
 CSS = f"""
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;600;700&display=swap');
 :root {{ --latar:{LATAR}; --kartu:{KARTU}; --biru:{BIRU}; --merah:{MERAH}; --garis:{GARIS};
   --bayangan:0 2px 8px rgba(27,51,80,0.10); }}
 html, body, .stApp, [data-testid="stAppViewContainer"] {{ background: var(--latar); color: var(--biru);
@@ -265,20 +265,23 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {{ background: var(--lata
 [data-testid="stHeader"] {{ background:transparent; }}
 @media (min-width: 801px) {{ [data-testid="stHeader"], [data-testid="stSidebarHeader"], [data-testid="stSidebarCollapseButton"] {{ display:none !important; }} }}
 html {{ scroll-behavior:smooth; }}
-.block-container {{ --pt:48px; --px:60px; max-width: 1240px; padding: var(--pt) var(--px) 64px !important; }}
-h1,h2,h3,.fraunces {{ font-family:'Fraunces',Georgia,serif !important; font-weight:600 !important; color:var(--biru); letter-spacing:0; }}
+.block-container {{ --pt:48px; --px:48px; max-width: 1160px; margin: 0 auto !important; padding: var(--pt) var(--px) 64px !important; }}
+h1,h2,h3,.fraunces {{ font-family:'Fraunces',Georgia,serif !important; font-weight:700 !important; color:var(--biru); letter-spacing:-0.01em; }}
 p, label, span, div {{ color: var(--biru); }}
 /* Sidebar */
 [data-testid="stSidebar"] {{ background: var(--kartu); border-right:1px solid var(--garis); min-width:200px !important; max-width:200px !important; width:200px !important; }}
 [data-testid="stSidebar"] > div:first-child {{ padding: 24px 16px 20px; }}
 [data-testid="stSidebarUserContent"] {{ padding-top:0 !important; }}
-.logo {{ display:flex; align-items:center; gap:12px; padding:14px; background:var(--kartu); border:1.35px solid var(--garis); border-radius:19px; margin-bottom:8px; }}
-.logo .mono {{ position:relative; width:43px; height:43px; background:var(--biru); border-radius:19px; flex:none; }}
-.logo .mono i {{ position:absolute; display:block; background:var(--latar); }}
-.logo .mono i.a {{ left:9.5px; top:10.8px; width:24.3px; height:6.75px; }}
-.logo .mono i.b {{ left:14.9px; top:10.8px; width:8.1px; height:23px; }}
-.logo .mono i.c {{ left:27px; top:27px; width:6.75px; height:6.75px; background:var(--merah); }}
-.logo b {{ font-family:'Fraunces',Georgia,serif; font-size:32px; line-height:1.2; font-weight:600; }}
+.logo {{ display:flex; align-items:center; gap:9px; padding:10px 12px; background:var(--kartu); border:1.35px solid var(--garis); border-radius:16px; margin-bottom:8px;
+  transition:transform .25s ease, box-shadow .25s ease; }}
+.logo:hover {{ transform:translateY(-1px); box-shadow:0 4px 12px rgba(27,51,80,0.12); }}
+.logo .mono {{ position:relative; width:34px; height:34px; background:var(--biru); border-radius:12px; flex:none; transition:transform .35s cubic-bezier(.2,.8,.2,1); }}
+.logo:hover .mono {{ transform:rotate(-6deg) scale(1.05); }}
+.logo .mono i {{ position:absolute; display:block; background:var(--latar); border-radius:1px; }}
+.logo .mono i.a {{ left:7px; top:8.5px; width:20px; height:5.2px; }}
+.logo .mono i.b {{ left:11.8px; top:8.5px; width:6.2px; height:18px; }}
+.logo .mono i.c {{ left:21.5px; top:21.5px; width:5.5px; height:5.5px; background:var(--merah); animation:kedipMerah 3s ease-in-out infinite; }}
+.logo b {{ font-family:'Fraunces',Georgia,serif; font-size:21px; line-height:1.2; font-weight:600; letter-spacing:-0.01em; white-space:nowrap; }}
 [data-testid="stSidebar"] [role="radiogroup"] {{ gap:8px; display:flex; flex-direction:column; }}
 [data-testid="stSidebar"] [data-testid="stRadioOption"] {{ position:relative; display:flex; align-items:center; gap:6px; width:168px;
   padding:16px 8px 16px 14px; border-radius:14px; cursor:pointer; margin:0; box-sizing:border-box; }}
@@ -297,24 +300,77 @@ for _i, _p in enumerate(NAV_IKON, start=1):
 """
 CSS += f"""
 /* Hero */
-.hero {{ background:var(--biru); border-radius:14px; padding:32px; display:flex; flex-direction:column; gap:8px; margin-bottom:24px; }}
+.hero {{ position:relative; overflow:hidden; background:linear-gradient(135deg, #03172f 0%, #0a294e 50%, #03172f 100%); background-size:200% 200%;
+  animation:naik .5s cubic-bezier(.2,.8,.2,1) both, gradasiHero 9s ease infinite; border-radius:14px; padding:32px; display:flex; flex-direction:column; gap:8px; margin-bottom:24px; }}
+.hero::after {{ content:""; position:absolute; right:-40px; top:-40px; width:220px; height:220px; border-radius:50%;
+  background:radial-gradient(circle, rgba(240,58,42,0.22) 0%, rgba(240,58,42,0) 70%); pointer-events:none; animation:apung 6s ease-in-out infinite; }}
 .hero * {{ color:var(--latar); }}
 .hero .kecil {{ font-weight:600; font-size:14px; line-height:1.4; }}
-.hero h1 {{ font-size:40px; line-height:1.15; margin:0; padding:0; color:var(--latar) !important; }}
+.hero h1 {{ font-size:42px; font-weight:800 !important; line-height:1.15; margin:0; padding:0; color:var(--latar) !important; }}
 .hero p {{ font-size:16px; line-height:1.5; margin:0; }}
-.chips {{ display:flex; gap:12px; flex-wrap:wrap; margin-top:4px; }}
-.chip {{ display:flex; align-items:center; gap:8px; background:var(--kartu); border-radius:99px; padding:8px 14px; }}
+.chips {{ display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }}
+.chip {{ display:flex; align-items:center; gap:8px; background:var(--kartu); border-radius:99px; padding:8px 14px;
+  animation:popMasuk .5s cubic-bezier(.2,.8,.2,1) both; transition:transform .2s ease, box-shadow .2s ease; }}
+.chip:nth-child(1) {{ animation-delay:.08s; }}
+.chip:nth-child(2) {{ animation-delay:.16s; }}
+.chip:nth-child(3) {{ animation-delay:.24s; }}
+.chip:hover {{ transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.18); }}
 .chip, .chip * {{ color:var(--biru) !important; font-weight:600; font-size:14px; }}
 .chip svg {{ flex:none; }}
 h2.bagian {{ font-size:20px; line-height:1.3; margin:0 0 12px; padding:0; }}
-.judul-layar {{ font-size:40px; line-height:1.15; margin:0 0 40px; padding:0; }}
+.judul-layar {{ font-size:clamp(34px, 4.2vw, 52px); font-weight:800 !important; line-height:1.08; margin:0 0 12px !important; padding:0; text-align:center !important; letter-spacing:-0.025em; }}
+.sub-layar {{ display:block; width:100%; font-size:16px; line-height:1.55; margin:0 auto 16px !important; opacity:.82; max-width:640px; text-align:center !important; }}
+.kepala-layar {{ display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:32px; }}
+.kepala-kecil {{ display:inline-block; font-size:12px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--merah) !important;
+  background:rgba(240,58,42,0.10); padding:5px 12px; border-radius:99px; margin-bottom:10px; }}
+.kepala-garis {{ width:52px; height:4px; border-radius:99px; background:var(--merah); margin-top:4px; }}
+/* Beranda & Panduan grid simetris */
+.beranda-grid {{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; margin-bottom:28px; align-items:stretch; }}
+.kartu-info {{ height:100%; box-sizing:border-box; background:var(--kartu); border:1px solid var(--garis); border-radius:14px; box-shadow:var(--bayangan); padding:22px;
+  display:flex; flex-direction:column; gap:10px; transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, border-color .22s ease;
+  animation:naik .55s cubic-bezier(.2,.8,.2,1) both; }}
+.kartu-info:nth-child(2) {{ animation-delay:.08s; }}
+.kartu-info:nth-child(3) {{ animation-delay:.16s; }}
+.kartu-info:hover {{ transform:translateY(-4px); box-shadow:0 8px 20px rgba(27,51,80,0.14); border-color:rgba(3,23,47,0.3); }}
+.nomor-langkah {{ width:32px; height:32px; border-radius:10px; background:var(--biru); color:var(--latar) !important;
+  display:flex; align-items:center; justify-content:center; font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:16px;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1), background .25s ease; }}
+.kartu-info:hover .nomor-langkah {{ transform:scale(1.12) rotate(-6deg); background:var(--merah); }}
+.kartu-info h3 {{ font-size:18px; margin:0; padding:0; }}
+.kartu-info p {{ font-size:14px; line-height:1.5; margin:0; opacity:.88; }}
+.contoh-kartu {{ height:126px; box-sizing:border-box; background:var(--kartu); border:1px solid var(--garis); border-radius:14px; box-shadow:var(--bayangan); padding:20px;
+  display:flex; flex-direction:column; gap:8px; margin-bottom:10px; justify-content:space-between;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease, border-color .22s ease; }}
+.contoh-kartu:hover {{ transform:translateY(-3px); box-shadow:0 8px 20px rgba(27,51,80,0.14); border-color:rgba(3,23,47,0.3); }}
+.lencana-jenis {{ display:inline-flex; align-items:center; gap:6px; width:fit-content; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:600;
+  transition:transform .2s ease; }}
+.contoh-kartu:hover .lencana-jenis {{ transform:scale(1.06); }}
+.lencana-merah {{ background:rgba(240,58,42,0.14); color:#9c1c12 !important; }}
+.lencana-putih {{ background:rgba(3,23,47,0.10); color:var(--biru) !important; }}
+.contoh-kartu h3 {{ font-size:18px; margin:0; padding:0; }}
+.contoh-kartu p {{ font-size:14px; margin:0; opacity:.82; }}
+.ringkas-strip {{ background:var(--kartu); border:1px solid var(--garis); border-radius:14px; padding:20px 24px; box-shadow:var(--bayangan);
+  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; margin-top:20px; align-items:center; }}
+.ringkas-item {{ display:flex; flex-direction:column; gap:2px; text-align:center; padding:4px 8px; border-right:1px solid var(--garis); }}
+.ringkas-item:last-child {{ border-right:0; }}
+.ringkas-item .n {{ font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:32px; line-height:1.15; color:var(--biru); }}
+.ringkas-item .k {{ font-size:13px; opacity:.8; }}
+.panduan-grid {{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; align-items:start; }}
+.panduan-grid details.zat {{ margin-bottom:0 !important; animation:naik .45s cubic-bezier(.2,.8,.2,1) both; }}
+.panduan-grid details.zat:last-child:nth-child(odd) {{ grid-column:1 / -1; }}
+@media (max-width: 800px) {{
+  .beranda-grid, .ringkas-strip, .panduan-grid {{ grid-template-columns:1fr; }}
+  .ringkas-item {{ border-right:0; border-bottom:1px solid var(--garis); padding-bottom:12px; }}
+  .ringkas-item:last-child {{ border-bottom:0; padding-bottom:0; }}
+}}
 /* Kartu isian */
-[class*="st-key-kartu_"] {{ background:var(--kartu); border:1px solid var(--garis); border-radius:14px; box-shadow:var(--bayangan); padding:24px; gap:16px; }}
+[class*="st-key-kartu_"] {{ background:var(--kartu); border:1.5px solid rgba(3,23,47,0.20); border-radius:14px; box-shadow:var(--bayangan); padding:24px; gap:16px;
+  transition:box-shadow .2s ease, border-color .2s ease; }}
 [class*="st-key-isian_"] {{ gap:8px; }}
-.sub-judul {{ font-weight:600; font-size:15px; margin:0; opacity:.8; }}
-.lbl {{ font-weight:600; font-size:16px; line-height:1.4; margin-bottom:1rem; }}
+.sub-judul {{ font-weight:600; font-size:15px; margin:8px 0 4px; opacity:.8; }}
+.lbl {{ font-weight:600; font-size:16px; line-height:1.4; margin-bottom:0.6rem; min-height:1.5em; }}
 .lbl .sat {{ font-weight:400; font-size:14px; opacity:.75; }}
-.bantuan {{ font-size:13px; line-height:1.45; opacity:.85; margin-bottom:1rem; min-height:2.9em; }}
+.bantuan {{ font-size:13px; line-height:1.45; opacity:.85; margin-bottom:0.75rem; min-height:3em; }}
 /* Kolom isian dan dropdown */
 [data-testid="stTextInput"] > div > div, [data-testid="stSelectbox"] [role="group"] {{ background:rgba(255,255,255,0.6); border:1.5px solid rgba(3,23,47,0.35);
   border-radius:12px; min-height:52px; transition:border-color .15s ease, box-shadow .15s ease; }}
@@ -351,29 +407,57 @@ div[data-baseweb="popover"] li:hover, div[data-baseweb="popover"] li[aria-select
 [class*="st-key-sim_"] [data-testid="stRadioOption"][data-selected="true"] {{ background:var(--biru); }}
 [class*="st-key-sim_"] [data-testid="stRadioOption"][data-selected="true"] p {{ color:var(--latar); }}
 /* Tombol */
-[data-testid="stButton"], [data-testid="stFormSubmitButton"], .st-key-lain, .st-key-ubah, .st-key-rata2, .st-key-cek {{ width:100% !important; }}
+[data-testid="stElementContainer"]:has(.stButton), [data-testid="stElementContainer"]:has([data-testid="stFormSubmitButton"]),
+[data-testid="stButton"], [data-testid="stFormSubmitButton"], .stButton, .st-key-lain, .st-key-ubah, .st-key-rata2, .st-key-cek {{ width:100% !important; }}
 .stButton > button, [data-testid="stFormSubmitButton"] > button {{ background:var(--kartu); color:var(--biru); border:1.5px solid rgba(3,23,47,0.35); border-radius:14px;
   min-height:52px; padding:12px 20px; width:100%; transition:transform .15s ease, box-shadow .15s ease, translate .25s cubic-bezier(.2,.8,.2,1); translate:var(--mx,0px) var(--my,0px); }}
 .stButton > button p, [data-testid="stFormSubmitButton"] > button p {{ font-size:16px; font-weight:600; margin:0; text-align:center; }}
 .stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {{ transform:translateY(-1px); box-shadow:0 4px 12px rgba(27,51,80,0.18); border-color:var(--biru); color:var(--biru); }}
 .stButton > button:active, [data-testid="stFormSubmitButton"] > button:active {{ transform:scale(.98); }}
 .stButton > button[kind="primary"], [data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"], [data-testid="stFormSubmitButton"] > button[kind="primary"] {{
-  background:var(--biru); color:var(--latar); border:0; border-bottom:4px solid var(--merah); min-height:56px; }}
+  position:relative; overflow:hidden; background:var(--biru); color:var(--latar); border:0; border-bottom:4px solid var(--merah); min-height:52px; }}
+.stButton > button[kind="primary"]::after, [data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"]::after {{
+  content:""; position:absolute; top:0; left:-75%; width:50%; height:100%;
+  background:linear-gradient(120deg, transparent, rgba(255,255,255,0.22), transparent); transform:skewX(-20deg); transition:left .55s ease; pointer-events:none; }}
+.stButton > button[kind="primary"]:hover::after, [data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"]:hover::after {{ left:135%; }}
 .stButton > button[kind="primary"] p, [data-testid="stFormSubmitButton"] > button p {{ color:inherit; }}
 [data-testid="stFormSubmitButton"] > button[kind="primaryFormSubmit"] p, .stButton > button[kind="primary"] p {{ color:var(--latar); }}
 /* Panel hasil */
-.panel {{ background:var(--kartu); border:1px solid var(--garis); border-radius:14px; box-shadow:var(--bayangan); padding:24px; display:flex; flex-direction:column; gap:24px; align-items:center; }}
+.panel {{ position:relative; overflow:hidden; background:var(--kartu); border:1.5px solid rgba(3,23,47,0.20); border-radius:14px; box-shadow:var(--bayangan); padding:24px; display:flex; flex-direction:column; gap:20px; align-items:center; width:100%; box-sizing:border-box; margin-top:0; }}
 .panel h2 {{ align-self:flex-start; font-size:20px; margin:0; padding:0; }}
+.panel-atas {{ display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px; }}
+.status-siap {{ font-size:12px; font-weight:600; padding:4px 10px; border-radius:99px; background:rgba(3,23,47,0.08); color:var(--biru); }}
 .gauge {{ position:relative; width:208px; height:208px; }}
 .gauge .angka {{ position:absolute; left:0; right:0; top:72px; text-align:center; font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:56px; line-height:1.15; color:var(--merah); }}
-.langkah {{ display:flex; flex-direction:column; gap:16px; width:100%; font-size:16px; line-height:1.5; }}
-.langkah div {{ display:flex; gap:12px; }}
-.langkah b {{ font-weight:600; }}
-.hasil-biru {{ background:var(--biru); border-radius:14px; padding:24px; display:flex; flex-direction:column; gap:16px; margin-bottom:1rem; }}
+.gauge.kosong svg {{ animation:putarPelan 28s linear infinite; }}
+.gauge.kosong .angka {{ font-size:22px; top:82px; color:var(--biru); opacity:.8; line-height:1.3; animation:denyutTeks 2.6s ease-in-out infinite; }}
+.gauge.kosong .angka small {{ display:block; font-family:'Inter',system-ui,sans-serif; font-size:12px; font-weight:600; opacity:.7; margin-top:2px; }}
+.langkah {{ display:flex; flex-direction:column; gap:12px; width:100%; font-size:15px; line-height:1.5; }}
+.langkah div {{ display:flex; gap:12px; align-items:flex-start; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.45); border:1px solid var(--garis);
+  transition:transform .2s ease, background .2s ease, border-color .2s ease; animation:naik .45s cubic-bezier(.2,.8,.2,1) both; }}
+.langkah div:nth-child(2) {{ animation-delay:.08s; }}
+.langkah div:nth-child(3) {{ animation-delay:.16s; }}
+.langkah div:hover {{ transform:translateX(4px); background:rgba(255,255,255,0.75); border-color:rgba(3,23,47,0.28); }}
+.langkah b {{ font-weight:600; color:var(--merah); }}
+.hasil-biru {{ position:relative; overflow:hidden; background:var(--biru); border:1.5px solid rgba(3,23,47,0.28); border-radius:14px; padding:24px; display:flex; flex-direction:column; gap:16px; margin:0 0 1rem; width:100%; box-sizing:border-box; }}
 .hasil-biru > p {{ color:var(--latar); text-align:center; font-size:16px; margin:0; }}
 .hasil-biru .gaugekartu {{ background:var(--kartu); border:1px solid var(--garis); border-radius:14px; padding:24px 16px; display:flex; justify-content:center; box-shadow:var(--bayangan); }}
-.hasil-biru .verdict {{ font-family:'Fraunces',Georgia,serif; font-weight:600; color:var(--latar) !important; font-size:30px; line-height:1.2; text-align:center; margin:0; padding:0; }}
-.ambang {{ font-size:13px; margin-top:-4px; color:var(--latar); text-align:center; }}
+.hasil-biru .verdict {{ font-family:'Fraunces',Georgia,serif; font-weight:600; color:var(--latar) !important; font-size:30px; line-height:1.2; text-align:center; margin:0; padding:0;
+  animation:popMasuk .55s cubic-bezier(.2,.8,.2,1) .15s both; }}
+.ambang {{ font-size:13px; margin-top:-4px; color:var(--latar); text-align:center; opacity:.88; }}
+/* Overlay loading di panel kanan */
+.muat-overlay {{ position:absolute; inset:0; z-index:20; background:rgba(250,237,203,0.92); backdrop-filter:blur(4px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center;
+  opacity:0; visibility:hidden; pointer-events:none; transition:opacity .2s ease, visibility 0s linear .2s; }}
+.hasil-biru .muat-overlay {{ background:rgba(3,23,47,0.90); }}
+.hasil-biru .muat-overlay * {{ color:var(--latar) !important; }}
+.stApp[data-test-script-state="running"] .muat-overlay, .sedang-proses .muat-overlay {{
+  opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s; }}
+.muat-cincin {{ width:54px; height:54px; border-radius:50%; border:4px solid rgba(3,23,47,0.15); border-top-color:var(--merah); border-right-color:var(--biru);
+  animation:putar .85s linear infinite; }}
+.hasil-biru .muat-cincin {{ border-color:rgba(244,224,181,0.2); border-top-color:var(--merah); border-right-color:var(--latar); }}
+.muat-teks {{ font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:20px; animation:denyutTeks 1.2s ease-in-out infinite; }}
+.muat-sub {{ font-size:13px; opacity:.8; }}
 .faktor {{ display:flex; flex-direction:column; gap:0; margin-bottom:1rem; padding-top:12px; }}
 .faktor details.kartu {{ background:transparent; border:0; border-top:1px solid var(--garis); border-radius:0; box-shadow:none; padding:14px 0; animation:none; }}
 .faktor details.kartu:first-child {{ border-top:0; padding-top:0; }}
@@ -406,8 +490,18 @@ details.zat .isi {{ margin-top:12px; font-size:14px; line-height:1.5; display:fl
 .blok-teks p {{ font-size:16px; line-height:1.5; margin:0; }}
 [data-testid="stSlider"] [role="slider"] {{ background:var(--biru); }}
 /* Animasi (hanya opacity dan transform agar ringan) */
-@keyframes naik {{ from {{ opacity:0; transform:translateY(12px); }} }}
+@keyframes naik {{ from {{ opacity:0; transform:translateY(14px); }} }}
+@keyframes popMasuk {{ from {{ opacity:0; transform:scale(.94) translateY(8px); }} to {{ opacity:1; transform:scale(1) translateY(0); }} }}
+@keyframes denyutCincin {{ 0%, 100% {{ transform:scale(1); opacity:.85; }} 50% {{ transform:scale(1.03); opacity:1; }} }}
+@keyframes denyutTeks {{ 0%, 100% {{ opacity:.7; }} 50% {{ opacity:1; }} }}
+@keyframes putarPelan {{ from {{ transform:rotate(0deg); }} to {{ transform:rotate(360deg); }} }}
+@keyframes kedipMerah {{ 0%, 100% {{ transform:scale(1); opacity:1; }} 50% {{ transform:scale(1.22); opacity:.75; }} }}
+@keyframes gradasiHero {{ 0%, 100% {{ background-position:0% 50%; }} 50% {{ background-position:100% 50%; }} }}
+@keyframes apung {{ 0%, 100% {{ transform:translate(0, 0) scale(1); }} 50% {{ transform:translate(-18px, 14px) scale(1.08); }} }}
 @keyframes isi {{ from {{ stroke-dashoffset:var(--k); }} }}
+@keyframes riak {{ from {{ transform:translate(-50%,-50%) scale(0); opacity:.55; }} to {{ transform:translate(-50%,-50%) scale(2.8); opacity:0; }} }}
+.efek-riak {{ position:fixed; width:44px; height:44px; border-radius:50%; background:radial-gradient(circle, rgba(240,58,42,0.45), rgba(3,23,47,0.15));
+  pointer-events:none; z-index:9997; animation:riak .55s cubic-bezier(.2,.8,.2,1) forwards; }}
 @keyframes tumbuh {{ from {{ transform:scaleX(0); }} }}
 @property --n {{ syntax:'<integer>'; inherits:false; initial-value:0; }}
 @keyframes hitung {{ from {{ --n:0; }} }}
@@ -450,7 +544,7 @@ div:has(> .st-key-topbar), div:has(> .st-key-sistem) {{ display:contents; }}
 .st-key-topbar {{ position:sticky; top:0; z-index:60; width:calc(100% + 2 * var(--px)) !important; max-width:none !important; box-sizing:border-box; margin:calc(-1 * var(--pt) - 16px) calc(-1 * var(--px)) 16px;
   padding:14px var(--px); background:var(--latar); border-bottom:1px solid var(--garis); transition:box-shadow .2s ease; }}
 .st-key-topbar[data-gulir="1"] {{ box-shadow:0 4px 12px rgba(27,51,80,0.12); }}
-.tb {{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:1rem; }}
+.tb {{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:0; }}
 .tb-kiri {{ display:flex; align-items:center; gap:12px; min-width:0; }}
 .tb-merk {{ font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:22px; line-height:1.2; }}
 .tb-pisah {{ width:1px; height:18px; background:rgba(3,23,47,0.25); }}
@@ -646,11 +740,20 @@ def kembalikan_sim():
     for k in SIM_LANGKAH:
         S[f"sim_{k}"] = "Tetap"
 
+def ke_halaman(nama: str):
+    S["halaman"] = nama
+    S["halaman_bawah"] = nama
+
+def gunakan_contoh_beranda(nama: str):
+    S["contoh_pilih"] = nama
+    pilih_contoh()
+    ke_halaman("Prediksi")
+
 # ---------------------------------------------------------------------------
 # Sidebar
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    html("<div class='logo'><div class='mono'><i class='a'></i><i class='b'></i><i class='c'></i></div><b>Tilik</b></div>")
+    html("<div class='logo'><div class='mono'><i class='a'></i><i class='b'></i><i class='c'></i></div><b>Terroir</b></div>")
     halaman = st.radio("Navigasi", HALAMAN, key="halaman", label_visibility="collapsed")
 
 IKON_LABU = "<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='#03172f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 2v7.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V2'/><path d='M8.5 2h7'/></svg>"
@@ -661,17 +764,66 @@ def gauge(persen: int | None):
     k = 2 * np.pi * 90
     dasar = "<circle cx='104' cy='104' r='90' fill='none' stroke='rgba(3,23,47,0.12)' stroke-width='14'/>"
     if persen is None:
-        return f"<div class='gauge'><svg width='208' height='208' viewBox='0 0 208 208'>{dasar}</svg><div class='angka'>--%</div></div>"
+        putus = ("<circle cx='104' cy='104' r='90' fill='none' stroke='rgba(3,23,47,0.22)' stroke-width='6' "
+                 "stroke-dasharray='10 10' stroke-linecap='round'/>")
+        return f"<div class='gauge kosong'><svg width='208' height='208' viewBox='0 0 208 208'>{dasar}{putus}</svg><div class='angka'>Siap<small>Belum dihitung</small></div></div>"
     off = k * (1 - persen / 100)
     return (f"<div class='gauge'><svg width='208' height='208' viewBox='0 0 208 208'>{dasar}"
             f"<circle cx='104' cy='104' r='90' fill='none' stroke='{BIRU}' stroke-width='14' stroke-linecap='round' "
             f"stroke-dasharray='{k:.1f}' style='--k:{k:.1f};stroke-dashoffset:{off:.1f};animation:isi 1s cubic-bezier(.2,.8,.2,1) both' "
             f"transform='rotate(-90 104 104)'/></svg><div class='angka hitung' style='--n:{persen}'></div></div>")
 
+MUAT_OVERLAY = ("<div class='muat-overlay'><div class='muat-cincin'></div>"
+                "<div class='muat-teks'>Memproses prediksi...</div>"
+                "<div class='muat-sub'>Menghitung peluang &amp; faktor utama</div></div>")
+
+# ---------------------------------------------------------------------------
+# Halaman: Beranda
+# ---------------------------------------------------------------------------
+def halaman_beranda():
+    html(f"<div class='hero'><div class='kecil'>Terroir, penyaring awal kualitas wine Vinho Verde</div>"
+         f"<h1>Cek potensi kualitas wine dari hasil uji lab</h1>"
+         f"<p>Masukkan 4 atau 11 parameter laboratorium wine Anda untuk memprediksi peluang wine bernilai baik dengan model Random Forest.</p>"
+         f"<div class='chips'><div class='chip'>{IKON_LABU}<span>6.497 data wine</span></div>"
+         f"<div class='chip'>{IKON_TETES}<span>11 uji lab</span></div>"
+         f"<div class='chip'>{IKON_CEK}<span>Merah dan putih</span></div></div></div>")
+
+    cta1, cta2 = st.columns(2, gap="medium")
+    with cta1:
+        st.button("Mulai Prediksi  →", type="primary", key="beranda_mulai", on_click=ke_halaman, args=("Prediksi",), use_container_width=True)
+    with cta2:
+        st.button("Lihat Panduan Data", key="beranda_panduan", on_click=ke_halaman, args=("Panduan Data",), use_container_width=True)
+
+    html("<h2 class='bagian fraunces' style='margin-top:28px'>Cara kerja singkat</h2>"
+         "<div class='beranda-grid'>"
+         "<div class='kartu-info'><div class='nomor-langkah'>1</div><h3>Isi data lab</h3>"
+         "<p>Pilih mode Cepat (4 angka utama) atau Lengkap (11 angka lab), atau mulai dari contoh wine.</p></div>"
+         "<div class='kartu-info'><div class='nomor-langkah'>2</div><h3>Analisis model</h3>"
+         "<p>Algoritma Random Forest membandingkan profil kimia wine Anda dengan pola 6.497 data Vinho Verde.</p></div>"
+         "<div class='kartu-info'><div class='nomor-langkah'>3</div><h3>Lihat &amp; simulasi</h3>"
+         "<p>Dapatkan persentase peluang, 3 faktor paling berpengaruh, serta simulator ubah angka.</p></div>"
+         "</div>")
+
+    html("<h2 class='bagian fraunces'>Coba cepat dengan contoh wine</h2>")
+    c_kiri, c_kanan = st.columns(2, gap="medium")
+    for idx, (nama, (jenis, ringkas, _)) in enumerate(CONTOH.items()):
+        lencana = "lencana-merah" if jenis == "Merah" else "lencana-putih"
+        kol = c_kiri if idx % 2 == 0 else c_kanan
+        with kol:
+            html(f"<div class='contoh-kartu'><span class='lencana-jenis {lencana}'>Wine {jenis}</span>"
+                 f"<div><h3>{nama}</h3><p>{ringkas}</p></div></div>")
+            st.button(f"Gunakan contoh ini  →", key=f"beranda_contoh_{idx}", on_click=gunakan_contoh_beranda, args=(nama,), use_container_width=True)
+
+    html("<div class='ringkas-strip'>"
+         "<div class='ringkas-item'><div class='n'>6.497</div><div class='k'>Data wine Vinho Verde (Cortez et al., 2009)</div></div>"
+         "<div class='ringkas-item'><div class='n'>56%</div><div class='k'>Ambang batas peluang wine dinilai baik</div></div>"
+         "<div class='ringkas-item'><div class='n'>Random Forest</div><div class='k'>Alat bantu penyaring awal, penilaian akhir oleh ahli</div></div>"
+         "</div>")
+
 # ---------------------------------------------------------------------------
 # Halaman: Prediksi
 # ---------------------------------------------------------------------------
-MODE_TEKS = {"Cepat": "Cepat: 4 angka utama saja", "Lengkap": "Lengkap: 11 angka dari hasil lab"}
+MODE_TEKS = {"Cepat": "Cepat: 4 angka utama", "Lengkap": "Lengkap: 11 angka lab"}
 
 def input_angka(k):
     nama, satuan, _, fmt, bantuan = FITUR[k]
@@ -738,14 +890,14 @@ def proses_cek(mode):
 
 def halaman_prediksi():
     h = S["hasil"]
-    judul, sub = ("Hasil cek", "Lihat peluang, faktor utama, dan coba ubah angkanya.") if h else \
-                 ("Cek wine Anda", "Isi hasil lab, lalu lihat peluang wine Anda bernilai baik.")
-    html(f"<div class='hero'><div class='kecil'>Tilik, penyaring awal kualitas wine Vinho Verde</div><h1>{judul}</h1><p>{sub}</p>"
-         f"<div class='chips'><div class='chip'>{IKON_LABU}<span>6.497 data wine</span></div>"
-         f"<div class='chip'>{IKON_TETES}<span>11 uji lab</span></div>"
-         f"<div class='chip'>{IKON_CEK}<span>Merah dan putih</span></div></div></div>")
+    kecil = "HASIL ANALISIS" if h else "PREDIKSI KUALITAS"
+    judul, sub = ("Hasil Prediksi", "Lihat peluang, faktor utama, dan coba ubah angkanya di simulator.") if h else \
+                 ("Prediksi Kualitas Wine", "Isi hasil uji lab di sebelah kiri, lalu tekan Cek Kualitas untuk melihat hasilnya di sebelah kanan.")
+    html(f"<div class='kepala-layar'><span class='kepala-kecil'>{kecil}</span>"
+         f"<h1 class='judul-layar fraunces'>{judul}</h1>"
+         f"<p class='sub-layar'>{sub}</p><div class='kepala-garis'></div></div>")
 
-    kiri, kanan = st.columns([656, 424], gap="large")
+    kiri, kanan = st.columns(2, gap="large")
     with kiri:
         with st.container(key="kartu_pilih"):
             html("<h2 class='bagian fraunces'>1. Pilih wine</h2>")
@@ -774,14 +926,14 @@ def halaman_prediksi():
                 st.button("Isi dengan angka rata-rata", key="rata2", on_click=isi_rata)
             with st.form("form_cek", border=False):
                 if mode == "Cepat":
-                    c1, c2 = st.columns(2)
+                    c1, c2 = st.columns(2, gap="medium")
                     for i, k in enumerate(CEPAT):
                         with (c1 if i % 2 == 0 else c2):
                             input_angka(k)
                 else:
                     for judul_k, daftar in KELOMPOK:
                         html(f"<p class='sub-judul'>{judul_k}</p>")
-                        c1, c2 = st.columns(2)
+                        c1, c2 = st.columns(2, gap="medium")
                         for i, k in enumerate(daftar):
                             with (c1 if i % 2 == 0 else c2):
                                 input_angka(k)
@@ -797,25 +949,26 @@ def halaman_prediksi():
                 proses_cek(mode)
 
     with kanan:
-        html("<div class='hasil-anchor'></div>")
         h = S["hasil"]
         if not h:
-            html("<div class='panel'><h2 class='fraunces'>Hasil Anda</h2>" + gauge(None) +
-                 "<div class='langkah'><div><b>1.</b><span>Pilih contoh atau isi angka.</span></div>"
-                 "<div><b>2.</b><span>Tekan Cek Kualitas.</span></div>"
-                 "<div><b>3.</b><span>Lihat hasilnya, lalu coba ubah angka di simulator.</span></div></div></div>")
+            html("<div class='panel hasil-anchor'>" + MUAT_OVERLAY +
+                 "<div class='panel-atas'><h2 class='fraunces'>Hasil Anda</h2><span class='status-siap'>Menunggu data</span></div>"
+                 + gauge(None) +
+                 "<div class='langkah'><div><b>1.</b><span>Pilih contoh wine atau isi angka uji lab.</span></div>"
+                 "<div><b>2.</b><span>Tekan tombol Cek Kualitas di sebelah kiri.</span></div>"
+                 "<div><b>3.</b><span>Skor peluang &amp; simulasi akan tampil di sini.</span></div></div></div>")
         else:
             tampil_hasil(h)
 
 def tampil_hasil(h):
-    if S.pop("gulir", False):
-        gulir_ke_hasil()
     ambang = muat_model()["ambang"]
     persen = int(round(h["p"] * 100))
     baik = h["p"] >= ambang
     verdict = "Berpotensi baik." if baik else "Kemungkinan biasa."
-    html(f"<div class='hasil-biru'><p>Peluang bernilai baik</p><div class='gaugekartu'>{gauge(persen)}</div>"
+    html(f"<div class='hasil-biru hasil-anchor'>{MUAT_OVERLAY}<p>Peluang bernilai baik</p><div class='gaugekartu'>{gauge(persen)}</div>"
          f"<div class='verdict'>{verdict}</div><div class='ambang'>Wine dianggap baik bila peluangnya {int(round(ambang*100))}% atau lebih.</div></div>")
+    if S.pop("gulir", False):
+        gulir_ke_hasil()
 
     rata = STATS["mean"][h["jenis"]]; sd = STATS["sd"][h["jenis"]]
     item = ""
@@ -894,35 +1047,19 @@ def simulator(h):
 # Halaman: Panduan Data
 # ---------------------------------------------------------------------------
 def halaman_panduan():
-    html("<h1 class='judul-layar fraunces'>Panduan Data</h1>")
-    kolom, _ = st.columns([720, 520])
-    with kolom:
-        cari = st.text_input("Cari", key="cari", placeholder="Cari zat, misalnya alkohol", label_visibility="collapsed").strip().lower()
-        item = ""
-        for k, (nama, satuan, *_rest) in FITUR.items():
-            arti, pengaruh = PANDUAN[k]
-            if cari and cari not in nama.lower() and cari not in k.lower() and cari not in arti.lower():
-                continue
-            rentang = f"{fid(STATS['p5'][k], 4 if k == 'density' else 2)} sampai {fid(STATS['p95'][k], 4 if k == 'density' else 2)} {satuan}"
-            item += (f"<details class='kartu zat' style='margin-bottom:8px'><summary>{nama}</summary><div class='isi'>"
-                     f"<div><b>Arti:</b> {arti}</div><div><b>Satuan:</b> {satuan}</div>"
-                     f"<div><b>Rentang umum:</b> {rentang}</div><div><b>Pengaruh pada kualitas:</b> {pengaruh}</div></div></details>")
-        html(item or "<p class='catatan'>Tidak ada zat yang cocok dengan pencarian Anda.</p>")
-
-# ---------------------------------------------------------------------------
-# Halaman: Tentang Model
-# ---------------------------------------------------------------------------
-def halaman_tentang():
-    html("<h1 class='judul-layar fraunces'>Tentang Model</h1>")
-    html("<div class='angka-besar' style='max-width:880px'>"
-         "<div><div class='n'>6.497</div><div>data wine Vinho Verde</div></div>"
-         "<div><div class='n'>61%</div><div>wine baik terdeteksi</div></div>"
-         "<div><div class='n'>56%</div><div>tepat saat ditandai baik</div></div></div>")
-    html("<div class='blok-teks'><h2 class='fraunces'>Cara kerja</h2><p>Model belajar pola dari hasil lab dan nilai pencicip. Angka Anda dibandingkan dengan pola itu. "
-         "Algoritmanya Random Forest yang sudah dituning; wine dianggap baik bila peluangnya minimal 56%.</p></div>")
-    html("<div class='blok-teks'><h2 class='fraunces'>Keterbatasan</h2><p>Data hanya Vinho Verde. Merek, usia, dan harga tidak dihitung. Hasil bisa keliru.</p></div>")
-    html("<div class='blok-teks'><h2 class='fraunces'>Sitasi dataset</h2><p>Cortez, P., Cerdeira, A., Almeida, F., Matos, T., &amp; Reis, J. (2009). "
-         "Modeling wine preferences by data mining from physicochemical properties. Decision Support Systems, 47(4), 547–553.</p></div>")
+    html("<div class='kepala-layar'><span class='kepala-kecil'>KAMUS PARAMETER</span>"
+         "<h1 class='judul-layar fraunces'>Panduan Data</h1>"
+         "<p class='sub-layar'>Penjelasan 11 parameter laboratorium yang digunakan model beserta rentang umum pada dataset Vinho Verde. Klik kartu untuk melihat detail.</p>"
+         "<div class='kepala-garis'></div></div>")
+    item = ""
+    for idx, (k, (nama, satuan, *_rest)) in enumerate(FITUR.items()):
+        arti, pengaruh = PANDUAN[k]
+        rentang_teks = f"{fid(STATS['p5'][k], 4 if k == 'density' else 2)} sampai {fid(STATS['p95'][k], 4 if k == 'density' else 2)} {satuan}"
+        jeda = f"animation-delay:{(idx % 6) * 0.05:.2f}s"
+        item += (f"<details class='kartu zat' style='{jeda}'><summary>{nama}</summary><div class='isi'>"
+                 f"<div><b>Arti:</b> {arti}</div><div><b>Satuan:</b> {satuan}</div>"
+                 f"<div><b>Rentang umum:</b> {rentang_teks}</div><div><b>Pengaruh pada kualitas:</b> {pengaruh}</div></div></details>")
+    html(f"<div class='panduan-grid'>{item}</div>")
 
 # ---------------------------------------------------------------------------
 # Kerangka: pemuatan, header lengket, navigasi bawah
@@ -938,7 +1075,7 @@ JS_UI = r"""(function () {
   var utama = function () { return D.querySelector('[data-testid="stMain"]'); };
 
   /* 1. Scroll reveal: kartu muncul halus saat masuk layar */
-  var SEL = '[class*="st-key-kartu_"], details.kartu, .grafik .baris, .angka-besar > div, .blok-teks, .panel';
+  var SEL = '[class*="st-key-kartu_"], details.kartu, .grafik .baris, .kartu-info, .contoh-kartu, .ringkas-strip, .panel';
   if (!kurangGerak && 'IntersectionObserver' in W) {
     D.documentElement.classList.add('rv-siap');
     var io = new W.IntersectionObserver(function (es) {
@@ -967,7 +1104,21 @@ JS_UI = r"""(function () {
     pengamat.push(io, mo);
   }
 
-  /* 2. Tombol magnetik: tombol sedikit mengikuti kursor */
+  /* 1b. Feedback loading instan di panel kanan saat klik Cek Kualitas + efek riak klik */
+  on(D, 'click', function (e) {
+    var anyBtn = e.target.closest && e.target.closest('.stButton > button, [data-testid="stFormSubmitButton"] button');
+    if (anyBtn && !kurangGerak) {
+      var rk = D.createElement('span');
+      rk.className = 'efek-riak';
+      rk.style.left = e.clientX + 'px';
+      rk.style.top = e.clientY + 'px';
+      D.body.appendChild(rk);
+      W.setTimeout(function () { if (rk.parentNode) rk.parentNode.removeChild(rk); }, 600);
+    }
+    var btn = e.target.closest && e.target.closest('[data-testid="stFormSubmitButton"] button');
+    if (!btn) return;
+    D.querySelectorAll('.panel, .hasil-biru').forEach(function (p) { p.classList.add('sedang-proses'); });
+  }, true);
   if (halus && !kurangGerak) {
     var MAG = '.stButton > button, [data-testid="stFormSubmitButton"] > button';
     var antri = false, terakhir = null;
@@ -1098,14 +1249,14 @@ JS_UI = r"""(function () {
 })();
 """
 
-SPLASH = ("<div class='splash'><div class='logo'><div class='mono'><i class='a'></i><i class='b'></i><i class='c'></i></div><b>Tilik</b></div>"
+SPLASH = ("<div class='splash'><div class='logo'><div class='mono'><i class='a'></i><i class='b'></i><i class='c'></i></div><b>Terroir</b></div>"
           "<div class='garis-muat'></div></div>")
 
 def topbar(nama_halaman):
     h = S.get("hasil")
     pil = f"<span class='pil'>Peluang {int(round(h['p'] * 100))}%</span>" if (nama_halaman == "Prediksi" and h) else ""
     with st.container(key="topbar"):
-        html(f"<div class='tb'><div class='tb-kiri'><span class='tb-merk'>Tilik</span><span class='tb-pisah'></span>"
+        html(f"<div class='tb'><div class='tb-kiri'><span class='tb-merk'>Terroir</span><span class='tb-pisah'></span>"
              f"<span class='tb-judul'>{nama_halaman}</span></div>{pil}</div>")
 
 def dari_bawah():
@@ -1124,5 +1275,5 @@ with st.container(key="sistem"):
         gulir_atas()
 
 topbar(halaman)
-{"Prediksi": halaman_prediksi, "Panduan Data": halaman_panduan, "Tentang Model": halaman_tentang}[halaman]()
+{"Beranda": halaman_beranda, "Prediksi": halaman_prediksi, "Panduan Data": halaman_panduan}[halaman]()
 nav_bawah(halaman)
