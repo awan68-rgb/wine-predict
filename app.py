@@ -620,11 +620,50 @@ def fid(x, desimal=2):
 # ---------------------------------------------------------------------------
 # Model
 # ---------------------------------------------------------------------------
+def _latih_model_fallback(folder: Path) -> dict:
+    """Latih ulang pipeline yang sama persis bila file .joblib gagal dibuka (beda versi Python/library)."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.model_selection import train_test_split
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+    df_red = pd.read_csv(folder / "winequality-red.csv", sep=";")
+    df_white = pd.read_csv(folder / "winequality-white.csv", sep=";")
+    df_red["jenis_wine"] = "red"
+    df_white["jenis_wine"] = "white"
+    df = pd.concat([df_red, df_white], ignore_index=True).drop_duplicates().reset_index(drop=True)
+    df["target_baik"] = (df["quality"] >= 7).astype(int)
+    df["rasio_so2_bebas"] = df["free sulfur dioxide"] / df["total sulfur dioxide"]
+    X = df.drop(columns=["quality", "target_baik"])
+    y = df["target_baik"]
+
+    strat_key = y.astype(str) + "_" + X["jenis_wine"]
+    X_temp, _, y_temp, _ = train_test_split(X, y, test_size=0.20, stratify=strat_key, random_state=42)
+    strat_temp = y_temp.astype(str) + "_" + X_temp["jenis_wine"]
+    X_train, _, y_train, _ = train_test_split(X_temp, y_temp, test_size=0.25, stratify=strat_temp, random_state=42)
+
+    kol_num = [c for c in X.columns if c != "jenis_wine"]
+    pre = ColumnTransformer([("num", StandardScaler(), kol_num), ("cat", OneHotEncoder(drop="if_binary"), ["jenis_wine"])])
+    pipe = Pipeline([
+        ("pre", pre),
+        ("model", RandomForestClassifier(
+            n_estimators=300, max_depth=10, min_samples_leaf=4,
+            max_features=0.5, class_weight="balanced", random_state=42, n_jobs=1,
+        )),
+    ])
+    pipe.fit(X_train, y_train)
+    return {"pipeline": pipe, "ambang": 0.56, "fitur": X.columns.tolist()}
+
 @st.cache_resource(show_spinner=False)
 def muat_model():
-    paket = joblib.load(Path(__file__).parent / "model_kualitas_wine.joblib")
-    paket["pipeline"].named_steps["model"].n_jobs = 1   # untuk data sedikit, 1 proses lebih cepat
-    return paket
+    folder = Path(__file__).parent
+    try:
+        paket = joblib.load(folder / "model_kualitas_wine.joblib")
+        paket["pipeline"].named_steps["model"].n_jobs = 1   # untuk data sedikit, 1 proses lebih cepat
+        return paket
+    except Exception:
+        return _latih_model_fallback(folder)
 
 def _frame(daftar, jenis):
     paket = muat_model()
