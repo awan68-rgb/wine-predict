@@ -955,10 +955,14 @@ def halaman_prediksi():
         with st.container(key="kartu_isi"):
             html("<h2 class='bagian fraunces'>2. Isi angkanya</h2>")
             if S["contoh_pilih"] in CONTOH:
-                html("<p class='catatan'>Angka sudah terisi dari contoh. Tinggal tekan Cek Kualitas, atau ubah angkanya dulu.</p>")
+                html("<p class='catatan'>Angka sudah terisi dari contoh. Tinggal tekan Cek Kualitas, ubah angkanya, atau kosongkan isian.</p>")
             else:
                 html("<p class='catatan'>Tidak punya semua angkanya? Isi dulu dengan angka rata-rata, lalu ubah angka yang Anda ketahui saja.</p>")
-                st.button("Isi dengan angka rata-rata", key="rata2", on_click=isi_rata, use_container_width=True)
+            b_rata, b_kosong = st.columns(2, gap="medium")
+            with b_rata:
+                st.button("Isi angka rata-rata", key="rata2", on_click=isi_rata, use_container_width=True)
+            with b_kosong:
+                st.button("Kosongkan isian", key="kosongkan", on_click=reset_semua, use_container_width=True)
             with st.form("form_cek", border=False):
                 if mode == "Cepat":
                     c1, c2 = st.columns(2, gap="medium")
