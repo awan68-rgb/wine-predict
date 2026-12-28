@@ -3,6 +3,7 @@
 Jalankan:  streamlit run app.py
 Butuh file model_kualitas_wine.joblib di folder yang sama.
 """
+import re
 from pathlib import Path
 
 import joblib
@@ -399,6 +400,11 @@ div[data-baseweb="popover"] ul {{ background:var(--kartu); padding:4px; }}
 div[data-baseweb="popover"] li {{ border-radius:8px; color:var(--biru); font-weight:600; font-size:15px; transition:background .12s ease; }}
 div[data-baseweb="popover"] li:hover, div[data-baseweb="popover"] li[aria-selected="true"] {{ background:rgba(3,23,47,0.09); }}
 [data-testid="stForm"] {{ border:0 !important; padding:0 !important; }}
+.galat-isi {{ color:{MERAH}; font-weight:600; font-size:13px; line-height:1.4; margin-bottom:.5rem; animation:getar .35s ease; }}
+.galat-isi {{ color:{MERAH} !important; }}
+[class*="st-key-isian_"][class*="_salah"] [data-testid="stTextInput"] > div > div {{ border-color:{MERAH} !important; background:rgba(240,58,42,0.07); box-shadow:0 0 0 3px rgba(240,58,42,0.14); }}
+@keyframes getar {{ 20% {{ transform:translateX(-4px); }} 60% {{ transform:translateX(4px); }} }}
+.bantuan {{ min-height:4.3em; }}
 [data-testid="stAlert"] {{ background:var(--kartu); border:1px solid var(--garis); border-left:4px solid var(--merah); border-radius:12px; }}
 [data-testid="stAlert"] * {{ color:var(--biru); }}
 /* Pilihan Turun / Tetap / Naik */
@@ -720,7 +726,7 @@ def teks_angka(k, v):
     return (FITUR[k][3] % v).replace(".", ",")
 
 def rentang(k):
-    return max(0.0, float(STATS["min"][k]) * 0.9), float(STATS["max"][k]) * 1.1
+    return float(STATS["min"][k]), float(STATS["max"][k])
 
 # ---------------------------------------------------------------------------
 # State
@@ -729,6 +735,7 @@ st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 S = st.session_state
 S.setdefault("simpan", {})          # isian disimpan agar tidak hilang saat pindah halaman
 S.setdefault("hasil", None)
+S.setdefault("galat", {})
 S.setdefault("mode", "Cepat")
 S.setdefault("jenis", "Merah")
 S.setdefault("contoh_pilih", "Isi sendiri")
@@ -740,6 +747,7 @@ SIM_RANGE = {"alcohol": (7.0, 16.0), "density": (0.9870, 1.0010), "volatile acid
 SIM_LANGKAH = {"alcohol": 1.0, "density": 0.002, "volatile acidity": 0.15}
 
 def hapus_isian():
+    S["galat"] = {}
     for k in FITUR:
         S[f"in_{k}"] = ""
     S["simpan"] = {}
@@ -747,6 +755,7 @@ def hapus_isian():
     S["contoh_jenis"] = None
 
 def pilih_contoh():
+    S["galat"] = {}
     nama = S["contoh_pilih"]
     S["hasil"] = None
     if nama not in CONTOH:
@@ -761,6 +770,7 @@ def pilih_contoh():
         S[f"in_{k}"] = teks
 
 def isi_rata():
+    S["galat"] = {}
     """Isi semua kolom dengan rata-rata wine sejenis; pengguna tinggal mengubah angka yang ia ketahui."""
     jenis = JENIS[S["jenis"]]
     S["simpan"] = {k: teks_angka(k, STATS["mean"][jenis][k]) for k in FITUR}
@@ -782,6 +792,7 @@ def reset_semua():
     S["hasil"] = None
 
 def ubah_data():
+    S["galat"] = {}
     S["hasil"] = None
 
 def kembalikan_sim():
@@ -880,11 +891,16 @@ def input_angka(k):
     if kunci not in S and k in S["simpan"]:
         S[kunci] = S["simpan"][k]
     dec = int(fmt[2])
-    with st.container(key=f"isian_{k.replace(' ', '_')}"):
+    pesan = S.get("galat", {}).get(k)
+    lo, hi = rentang(k)
+    with st.container(key=f"isian_{k.replace(' ', '_')}" + ("_salah" if pesan else "")):
         html(f"<div class='lbl'>{nama} <span class='sat'>({satuan})</span></div>")
         st.text_input(nama, key=kunci, label_visibility="collapsed",
                       placeholder=f"contoh {teks_angka(k, STATS['mean']['red'][k])}")
-        html(f"<div class='bantuan'>{bantuan}<br>Umumnya {fid(STATS['p5'][k], dec)} sampai {fid(STATS['p95'][k], dec)}.</div>")
+        if pesan:
+            html(f"<div class='galat-isi' role='alert'>{pesan}</div>")
+        html(f"<div class='bantuan'>{bantuan}<br>Umumnya {fid(STATS['p5'][k], dec)} sampai {fid(STATS['p95'][k], dec)}."
+             f"<br>Batas isian: {fid(lo, dec)} sampai {fid(hi, dec)}.</div>")
 
 def jalankan_js(js: str):
     """Jalankan JavaScript via iframe same-origin (aman & konsisten di localhost maupun Streamlit Cloud)."""
@@ -900,30 +916,33 @@ def gulir_atas():
     jalankan_js("setTimeout(function(){var d=document;try{if(!d.querySelector('[data-testid=\"stMain\"]')&&window.parent&&window.parent.document){d=window.parent.document;}}catch(err){}"
                 "var m=d.querySelector('[data-testid=\"stMain\"]');if(m){m.scrollTo({top:0,behavior:'smooth'});}},60);")
 
+ANGKA = re.compile(r"^\d+([.,]\d+)?$")
+
 def proses_cek(mode):
     jenis = JENIS[S["jenis"]]
     wajib = CEPAT if mode == "Cepat" else list(FITUR)
-    diisi, galat = {}, []
+    diisi, galat = {}, {}
     for k in wajib:
         nama, satuan, _, fmt, _ = FITUR[k]
         dec = int(fmt[2])
-        teks = (S.get(f"in_{k}") or "").strip()
-        if not teks:
-            galat.append(f"{nama}: belum diisi.")
-            continue
-        try:
-            v = parse_angka(teks)
-        except ValueError:
-            galat.append(f"{nama}: harus berupa angka, misalnya {teks_angka(k, STATS['mean']['red'][k])}.")
-            continue
         lo, hi = rentang(k)
+        batas = f"antara {fid(lo, dec)} dan {fid(hi, dec)} {satuan}"
+        teks = (S.get(f"in_{k}") or "").strip().replace(" ", "")
+        if not teks:
+            galat[k] = f"Belum diisi. Isi angka {batas}."
+            continue
+        if not ANGKA.match(teks):
+            galat[k] = f"Hanya boleh angka, contoh {teks_angka(k, STATS['mean']['red'][k])}. Huruf dan simbol tidak diterima."
+            continue
+        v = parse_angka(teks)
         if not lo <= v <= hi:
-            galat.append(f"{nama}: di luar rentang data ({fid(lo, dec)} sampai {fid(hi, dec)} {satuan}).")
+            galat[k] = f"Di luar batas. Isi angka {batas}."
             continue
         diisi[k] = v
+    S["galat"] = galat
     if galat:
-        st.error("Periksa lagi isian Anda:\n\n" + "\n".join("- " + g for g in galat))
-        return
+        S["hasil"] = None
+        st.rerun()
     nilai = lengkapi(diisi, jenis, dasar_contoh())
     p = peluang(nilai, jenis)
     S["hasil"] = {"nilai": nilai, "jenis": jenis, "p": p, "mode": mode, "faktor": faktor_utama(nilai, jenis, p)}
@@ -1179,6 +1198,15 @@ JS_UI = r"""(function () {
     var btn = e.target.closest && e.target.closest('[data-testid="stFormSubmitButton"] button');
     if (!btn) return;
     D.querySelectorAll('.panel, .hasil-biru').forEach(function (p) { p.classList.add('sedang-proses'); });
+    var mulai = Date.now();
+    var cek = W.setInterval(function () {
+      var app = D.querySelector('.stApp');
+      var jalan = app && app.getAttribute('data-test-script-state') === 'running';
+      if (!jalan && Date.now() - mulai > 800) {
+        W.clearInterval(cek);
+        D.querySelectorAll('.sedang-proses').forEach(function (p) { p.classList.remove('sedang-proses'); });
+      }
+    }, 150);
   }, true);
   if (halus && !kurangGerak) {
     var MAG = '.stButton > button, [data-testid="stFormSubmitButton"] > button';
@@ -1300,6 +1328,20 @@ JS_UI = r"""(function () {
       tarik = 0;
     });
   }
+
+  /* Kolom angka: hanya angka, koma, titik */
+  var NUM = '[class*="st-key-isian_"]:not([class*="isian_sim_"]) input';
+  var setelNilai = Object.getOwnPropertyDescriptor(W.HTMLInputElement.prototype, 'value').set;
+  on(D, 'input', function (e) {
+    var t = e.target;
+    if (!t || !t.matches || !t.matches(NUM)) return;
+    var b = t.value.replace(/[^0-9.,]/g, '');
+    if (b !== t.value) { setelNilai.call(t, b); t.dispatchEvent(new W.Event('input', { bubbles: true })); }
+  }, true);
+  on(D, 'focusin', function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches(NUM)) { t.setAttribute('inputmode', 'decimal'); t.setAttribute('maxlength', '10'); t.setAttribute('autocomplete', 'off'); }
+  });
 
   W.__tilikBersih = function () {
     pasang.forEach(function (p) { p[0].removeEventListener(p[1], p[2], p[3]); });
