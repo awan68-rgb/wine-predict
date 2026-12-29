@@ -405,6 +405,9 @@ div[data-baseweb="popover"] li:hover, div[data-baseweb="popover"] li[aria-select
 [class*="st-key-isian_"][class*="_salah"] [data-testid="stTextInput"] > div > div {{ border-color:{MERAH} !important; background:rgba(240,58,42,0.07); box-shadow:0 0 0 3px rgba(240,58,42,0.14); }}
 @keyframes getar {{ 20% {{ transform:translateX(-4px); }} 60% {{ transform:translateX(4px); }} }}
 .bantuan {{ min-height:4.3em; }}
+/* Sembunyikan badge dan foto profil bawaan Streamlit Cloud (menutupi menu bawah di HP) */
+[class*="viewerBadge"], [class*="_profileContainer"], [class*="_profilePreview"], [data-testid="appCreatorAvatar"],
+[data-testid="manage-app-button"], .stDeployButton, [data-testid="stStatusWidget"] {{ display:none !important; visibility:hidden !important; }}
 [data-testid="stAlert"] {{ background:var(--kartu); border:1px solid var(--garis); border-left:4px solid var(--merah); border-radius:12px; }}
 [data-testid="stAlert"] * {{ color:var(--biru); }}
 /* Pilihan Turun / Tetap / Naik */
