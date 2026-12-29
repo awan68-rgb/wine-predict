@@ -606,8 +606,8 @@ div:has(> .st-key-topbar), div:has(> .st-key-sistem) {{ display:contents; }}
 .st-key-halaman_bawah [data-testid="stRadioOption"][data-selected="true"] {{ background:var(--biru); }}
 .st-key-halaman_bawah [data-testid="stRadioOption"][data-selected="true"] p {{ color:var(--latar); }}
 @media (max-width: 800px) {{
-  .st-key-halaman_bawah {{ display:block; position:fixed; left:0; right:0; bottom:0; width:100% !important; max-width:none !important; box-sizing:border-box; z-index:100; background:var(--kartu); border-top:1px solid var(--garis);
-    padding:6px 8px calc(6px + env(safe-area-inset-bottom)); box-shadow:0 -4px 12px rgba(27,51,80,0.10); }}
+  .st-key-halaman_bawah {{ display:block; position:fixed; left:12px; right:12px; bottom:68px; width:calc(100% - 24px) !important; max-width:none !important; box-sizing:border-box; z-index:100; background:var(--kartu); border:1px solid var(--garis); border-radius:20px;
+    padding:6px 8px; box-shadow:0 6px 18px rgba(27,51,80,0.16); }}
 }}
 /* Scroll snap (HP dan layar sentuh) */
 @media (max-width: 800px), (pointer: coarse) {{
@@ -615,7 +615,7 @@ div:has(> .st-key-topbar), div:has(> .st-key-sistem) {{ display:contents; }}
   [class*="st-key-kartu_"], .hasil-biru, .panel {{ scroll-snap-align:start; }}
 }}
 @media (max-width: 800px) {{
-  .block-container {{ --pt:24px; --px:20px; padding-bottom:110px !important; }}
+  .block-container {{ --pt:24px; --px:20px; padding-bottom:180px !important; }}
   [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"], [data-testid="stHeader"] {{ display:none !important; }}
   .hero {{ padding:24px; }} .hero h1, .judul-layar {{ font-size:30px; }}
   .angka-besar {{ gap:24px; }}
