@@ -83,7 +83,7 @@ Dari *feature importance* Random Forest, urutan kontribusi fiturnya adalah:
 
 Menariknya, `jenis_wine` hanya punya bobot `0,001`. Artinya, penentuan kualitas jauh lebih bergantung pada profil kimianya daripada warna wine nya.
 
-### Di Mana Model Sering Keliru?
+### Di Mana Model Sering Salah Menebak?
 Analisis kesalahan di data validation menunjukkan kesalahan model hampir seluruhnya terjadi di **area abu-abu antara skor 6 dan 7**:
 - Dari 94 tebakan *False Positive* (tidak baik tapi disebut baik), **83 di antaranya adalah wine skor 6** (hampir baik) dan 11 skor 5. **Tidak ada satu pun** wine skor 3 atau 4 yang keliru disebut baik.
 - Dari 80 *False Negative* (baik tapi terlewat), 68 berasal dari skor 7 dan 12 dari skor 8.
